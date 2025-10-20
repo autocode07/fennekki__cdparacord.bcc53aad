@@ -226,10 +226,11 @@ class Config:
         configuration from the custom configuration file, wherein they
         are probably either a typo or a misremembered option.
         """
-        for key in d:
+        if d is None:
+            return
+    
+        for key, value in d.items():
             if key in self._config:
-                if d[key] is not None:
-                    self._config[key] = d[key]
-            elif not quiet_ignore and key not in self._config:
-                print('Warning: Unknown configuration key {}'.format(key),
-                    file=sys.stderr)
+                self._config[key] = value
+            elif not quiet_ignore:
+                print(f"Warning: Unknown configuration key '{key}' ignored", file=sys.stderr)
