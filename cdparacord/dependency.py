@@ -18,25 +18,6 @@ class Dependency:
         self._config = config
         self._discover()
 
-    def _find_executable(self, name):
-        """Locate an executable and return its path if it exists."""
-        # isfile checks both that file exists and is a file, os.access
-        # with X_OK checks file has executable bit
-        if os.path.isfile(name) and os.access(name, os.X_OK):
-            # We got a full path, or a relative path from the current
-            # dir. I don't think anyone wants that but they... might...
-            return name
-
-        for path in os.environ['PATH'].split(os.pathsep):
-            path = path.strip('"')
-            binname = os.path.join(path, name)
-            if os.path.isfile(binname) and os.access(binname, os.X_OK):
-                return binname
-
-        # If we haven't returned, the executable was not found
-        raise DependencyError(
-            'Executable {} not found or not executable'.format(name))
-
     def _verify_action_params(self, action):
         """Confirm certain things about action configuration."""
         if len(action) > 1:
