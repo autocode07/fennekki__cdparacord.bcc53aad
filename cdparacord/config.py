@@ -172,19 +172,11 @@ class Config:
             try:
                 with open(config_file, 'r') as f:
                     loaded = yaml.safe_load(f)
-                    # Update configuration with the keys we loaded now
-                    # Loudly announce any odd keys (but those are not an
-                    # error so it's okay)
-                    if (loaded is not None) and (type(loaded) is not dict):
-                        raise ConfigError(textwrap.dedent("""\
-                                Configuration file's
-                                contents were of type {} (empty or one
-                                YAML document containing a dict
-                                expected)"""))
-                    self.update(loaded, quiet_ignore=False)
-            except OSError:
-                raise ConfigError('Could not open configuration file')
-
+                    # Update config with loaded values
+                    if loaded is not None:
+                        self.update(loaded)
+            except (OSError, yaml.YAMLError) as e:
+                raise ConfigError(f'Could not load configuration file: {e}')
 
     def get(self, key):
         """Fetch a configuration value.
@@ -226,10 +218,11 @@ class Config:
         configuration from the custom configuration file, wherein they
         are probably either a typo or a misremembered option.
         """
-        for key in d:
+        if d is None:
+            return
+            
+        for key, value in d.items():
             if key in self._config:
-                if d[key] is not None:
-                    self._config[key] = d[key]
-            elif not quiet_ignore and key not in self._config:
-                print('Warning: Unknown configuration key {}'.format(key),
-                    file=sys.stderr)
+                self._config[key] = value
+            elif not quiet_ignore:
+                print(f"Warning: Unknown configuration key '{key}' ignored", file=sys.stderr)
