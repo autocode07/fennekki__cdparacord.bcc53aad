@@ -129,6 +129,33 @@ class Config:
         'keep_ripdir': False
     }
 
+
+    def get(self, key):
+        """Fetch a configuration value.
+
+        NOTE: Unlike dict.get, Config.get throws KeyError on access!
+        (Indeed, the KeyError originates in a direct access to the
+        dictionary.) This is intentional and derives from the idea that
+        the default config should contain all the variables the program
+        would ever access, even if empty, serving as a documentation for
+        them. Therefore running the program with no configuration file
+        would either function correctly (in the absence of KeyErrors) or
+        fail to do so (because a nonexistent configuration value was
+        requested).
+
+        It's also worth noting that the program can mutate whatever
+        mutable values are stored here. This doesn't seem worthwile to
+        defend against, considering this software is the only consumer
+        of its own settings. If it however turns out to be an issue,
+        something *could* be done I suppose.
+        For now, the only safeguard is a deep copy to guard against
+        accidentally mutating the default configuration (which would
+        then affect *future* instances). This may seem like a weird
+        choice, but it is in fact exactly equivalent to initialising the
+        default config for each object separately in __init__.
+        """
+        return self._config[key]
+
     def __init__(self):
         """Initialize configuration.
 
@@ -184,33 +211,6 @@ class Config:
                     self.update(loaded, quiet_ignore=False)
             except OSError:
                 raise ConfigError('Could not open configuration file')
-
-
-    def get(self, key):
-        """Fetch a configuration value.
-
-        NOTE: Unlike dict.get, Config.get throws KeyError on access!
-        (Indeed, the KeyError originates in a direct access to the
-        dictionary.) This is intentional and derives from the idea that
-        the default config should contain all the variables the program
-        would ever access, even if empty, serving as a documentation for
-        them. Therefore running the program with no configuration file
-        would either function correctly (in the absence of KeyErrors) or
-        fail to do so (because a nonexistent configuration value was
-        requested).
-
-        It's also worth noting that the program can mutate whatever
-        mutable values are stored here. This doesn't seem worthwile to
-        defend against, considering this software is the only consumer
-        of its own settings. If it however turns out to be an issue,
-        something *could* be done I suppose.
-        For now, the only safeguard is a deep copy to guard against
-        accidentally mutating the default configuration (which would
-        then affect *future* instances). This may seem like a weird
-        choice, but it is in fact exactly equivalent to initialising the
-        default config for each object separately in __init__.
-        """
-        return self._config[key]
 
     def update(self, d, *, quiet_ignore=True):
         """Update configuration from provided dict.
