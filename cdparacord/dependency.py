@@ -4,7 +4,7 @@ import os
 from .error import CdparacordError
 
 
-class DependencyError(CdparacordError):
+class DependencyError:
     pass
 
 
